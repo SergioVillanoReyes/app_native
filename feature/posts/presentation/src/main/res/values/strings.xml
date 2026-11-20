@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="posts_title">Publicaciones</string>
+    <string name="posts_empty">Todavía no hay publicaciones.</string>
+    <string name="detail_title">Detalle</string>
+    <string name="back">Volver</string>
+    <string name="post_author">Autor %1$d</string>
+</resources>

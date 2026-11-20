@@ -1,0 +1,7 @@
+<lint>
+    <!-- AGP 9.0 drops this adaptive icon when the v26 qualifier is removed,
+         even with minSdk 26. Keep the resource qualifier required by this toolchain. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

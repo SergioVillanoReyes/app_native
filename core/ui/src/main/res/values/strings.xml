@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="retry">Reintentar</string>
+    <string name="error_network">No se pudo conectar. Comprueba tu conexión.</string>
+    <string name="error_timeout">El servidor tardó demasiado en responder.</string>
+    <string name="error_unauthorized">No tienes autorización para acceder a este contenido.</string>
+    <string name="error_not_found">No se encontró el contenido.</string>
+    <string name="error_invalid_input">El identificador no es válido.</string>
+    <string name="error_invalid_response">La respuesta del servidor no es válida.</string>
+    <string name="error_server">El servidor no pudo completar la solicitud.</string>
+    <string name="error_unexpected">Ocurrió un error inesperado.</string>
+</resources>
