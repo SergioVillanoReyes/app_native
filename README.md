@@ -1,6 +1,6 @@
 # TSOFT AI Dev Kit — Codex
 
-> Proyecto anfitrión: **Native Auth** (`com.nativeauth`). Base Android modular de autenticación con una única pantalla Login. La documentación técnica está en [README_backup.md](README_backup.md).
+> Proyecto anfitrión: **Native Auth** (`com.nativeauth`). Base Android modular de autenticación con una única pantalla Login.
 
 Kit de subagentes de desarrollo para Codex (VS Code Extension / CLI).
 Parte del AI Adoption Program 2026.
@@ -26,21 +26,37 @@ transforma la forma en que desarrollás con IA. Un único skill arranca
 el flujo. El Orquestador coordina cinco subagentes especializados.
 Vos aprobás cada paso antes de continuar.
 
-Cada subagente tiene su propio modelo, sus propias herramientas y su
-propio nivel de acceso al repositorio — nada más que lo que necesita
-para hacer su trabajo.
+Cada subagente tiene instrucciones especializadas y límites de actuación.
+La disponibilidad de herramientas y permisos depende de la sesión activa.
 
 ---
 
 ## Los subagentes
 
-| Subagente               | Modelo      | Acceso          | Rol                                    |
-| ----------------------- | ----------- | --------------- | -------------------------------------- |
-| **explorador**    | gpt-4o-mini | read-only       | Lee /docs y refina el scope            |
-| **planificador**  | gpt-5.4     | read-only       | Diseña el plan en design.md           |
-| **desarrollador** | gpt-5.4     | workspace-write | Ejecuta el plan (requiere aprobación) |
-| **documentador**  | gpt-4o-mini | workspace-write | Genera feature-doc.md                  |
-| **qa**            | gpt-5.4     | workspace-write | Genera qa.md y corre tests             |
+| Subagente | Modelo | Responsabilidad |
+| --- | --- | --- |
+| **explorador** | Heredado de la sesión | Lee requisitos y devuelve el scope al Orquestador |
+| **planificador** | Heredado de la sesión | Devuelve design.md al Orquestador |
+| **desarrollador** | Heredado de la sesión | Implementa el diseño aprobado |
+| **documentador** | Heredado de la sesión | Lee fuentes y escribe documentación |
+| **qa** | Heredado de la sesión | Genera pruebas relevantes e informe; ejecuta checks Android |
+
+Esta adaptación local omite modelos fijados y sandbox_mode por rol. Los
+permisos efectivos se heredan de la sesión principal; las restricciones de
+lectura de Explorador y Planificador son instrucciones de actuación. Ambos
+devuelven el documento completo y el Orquestador lo guarda en tsoft-dev/.
+Documentador puede usar comandos de lectura y búsqueda.
+
+Los roles se descubren desde .codex/agents/ por su campo name. Antes de
+iniciar una feature, el Orquestador comprueba que los cinco estén disponibles.
+Tras cambiar las plantillas, abrí una sesión nueva y verificá su carga; un
+archivo presente no prueba que el rol ya esté disponible. Si falta un rol,
+se informa el problema antes de continuar y no se sustituye silenciosamente.
+
+QA usa JUnit, lint y Compose UI Test según el cambio. La verificación visual
+requiere Android: dispositivo/emulador y ADB, sin MCP de navegador. Si falta
+dispositivo, se registra lo pendiente y se completan las comprobaciones
+disponibles. Compilar pruebas instrumentadas no equivale a ejecutarlas.
 
 El Orquestador es un **skill** (`$orquestador`) que le da a Codex las
 instrucciones de cómo coordinar estos subagentes con Human in the Loop.
@@ -74,11 +90,11 @@ tu-proyecto/
 ├── .codex/
 │   ├── config.toml              ← configuración de subagentes
 │   ├── agents/
-│   │   ├── explorador.toml      ← subagente read-only
-│   │   ├── planificador.toml    ← subagente read-only
-│   │   ├── desarrollador.toml   ← subagente workspace-write
-│   │   ├── documentador.toml    ← subagente workspace-write
-│   │   └── qa.toml              ← subagente workspace-write
+│   │   ├── explorador.toml      ← lee y devuelve el scope
+│   │   ├── planificador.toml    ← lee y devuelve el diseño
+│   │   ├── desarrollador.toml   ← implementa el diseño aprobado
+│   │   ├── documentador.toml    ← escribe documentación
+│   │   └── qa.toml              ← escribe pruebas e informe
 ├── .agents/
 │   └── skills/
 │       └── orquestador/
@@ -126,7 +142,7 @@ Seguís las secciones del template. Recomendado para proyectos nuevos.
 **Opción 3 — Combinado (mejor práctica):**
 Codex genera el borrador, vos revisás y ajustás.
 
-### Paso 4 — Creá la carpeta /docs
+### Paso 4 — Creá la carpeta docs/
 
 ```bash
 mkdir docs
@@ -156,13 +172,34 @@ Deberías ver `orquestador` en la lista. Si no aparece, reiniciá Codex.
 
 Listo. El kit está instalado.
 
+### Revisión local — 30 de noviembre de 2026
+
+Se comprobó la presencia de los archivos del kit, la sintaxis TOML de la
+configuración y de los cinco roles, la disponibilidad del skill y de los
+roles en la sesión, y las exclusiones locales de Git. `docs/` existe y no
+está excluida. Los nombres y descripciones expuestos coinciden con las
+plantillas locales; las instrucciones internas cargadas no son inspeccionables
+íntegramente desde la sesión.
+
+Ajustes pendientes identificados:
+
+- Unificar el registro de aprobación: el Desarrollador exige que `design.md`
+  esté marcado como aprobado, mientras que el Orquestador registra la
+  aprobación en `orquestador-estado.md` sin exigir esa marca en el diseño.
+- Verificar el soporte de `agents.max_depth` en el cliente instalado antes
+  de dar por aplicado ese límite. No aparece en la
+  [referencia oficial consultada](https://learn.chatgpt.com/docs/agent-configuration/subagents.md).
+
+Esta fue una revisión estática: no se ejecutaron agentes ni se inició una
+feature. La ejecución completa del flujo queda pendiente de validación.
+
 ---
 
 ## Cómo usarlo
 
 ### Antes de cada feature
 
-1. Poné el material de la feature en `/docs`:
+1. Poné el material de la feature en `docs/`:
 
    ```
    docs/feature-login.md
@@ -183,7 +220,7 @@ Si es la primera vez, te pregunta desde dónde arrancar:
 🚀 Nueva feature: feature-login
 
 Antes de arrancar, asegurate de tener el material en:
-/docs/feature-login.[extensión]
+docs/feature-login.[extensión]
 
 ¿Desde dónde querés arrancar?
 
@@ -239,18 +276,17 @@ tsoft-dev/
 
 ## Preguntas frecuentes
 
-**¿Qué pasa si no tengo nada en /docs?**
+**¿Qué pasa si no tengo nada en docs/?**
 El Explorador te avisa y lista lo que hay en la carpeta. Siempre
 poné el material antes de invocar el Orquestador.
 
-**¿Puedo tener varias features en /docs al mismo tiempo?**
+**¿Puedo tener varias features en docs/ al mismo tiempo?**
 Sí. El Orquestador trabaja sobre la feature que le indicás como
 parámetro. No hay conflicto entre features.
 
-**¿Los subagentes aparecen en la extensión de VS Code?**
-La visibilidad de subagentes en la IDE Extension está llegando próximamente
-según la documentación oficial de Codex. Por ahora se ven en el CLI y
-en la app de Codex.
+**¿Crear los archivos carga los roles en la sesión actual?**
+No se debe asumir. Abrí una sesión nueva y comprobá que estén disponibles
+explorador, planificador, desarrollador, documentador y qa antes de usarlos.
 
 ---
 
