@@ -1,5 +1,5 @@
 plugins { id("native.android.library"); id("native.android.compose") }
-android { namespace = "com.example.nativeposts.core.ui" }
+android { namespace = "com.nativeauth.core.ui" }
 dependencies {
     implementation(project(":core:common"))
     api(platform(libs.compose.bom))

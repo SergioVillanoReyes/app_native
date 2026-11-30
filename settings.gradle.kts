@@ -6,6 +6,6 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "NativePosts"
+rootProject.name = "NativeAuth"
 include(":app", ":core:common", ":core:network", ":core:ui", ":core:testing")
-include(":feature:posts:domain", ":feature:posts:data", ":feature:posts:presentation")
+include(":feature:auth:domain", ":feature:auth:data", ":feature:auth:presentation")

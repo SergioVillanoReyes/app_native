@@ -5,17 +5,17 @@ plugins {
     alias(libs.plugins.ksp)
 }
 android {
-    namespace = "com.example.nativeposts"
+    namespace = "com.nativeauth"
     defaultConfig {
-        applicationId = "com.example.nativeposts"
+        applicationId = "com.nativeauth"
         versionCode = 1
         versionName = "1.0.0"
-        testInstrumentationRunner = "com.example.nativeposts.HiltTestRunner"
+        testInstrumentationRunner = "com.nativeauth.HiltTestRunner"
     }
 }
 dependencies {
-    implementation(project(":feature:posts:presentation"))
-    implementation(project(":feature:posts:data"))
+    implementation(project(":feature:auth:presentation"))
+    implementation(project(":feature:auth:data"))
     implementation(project(":core:ui"))
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
@@ -23,7 +23,6 @@ dependencies {
     implementation(libs.navigation.compose)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    androidTestImplementation(project(":feature:posts:domain"))
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
     androidTestImplementation(platform(libs.compose.bom))

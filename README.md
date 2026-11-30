@@ -1,5 +1,7 @@
 # TSOFT AI Dev Kit — Codex
 
+> Proyecto anfitrión: **Native Auth** (`com.nativeauth`). Base Android modular de autenticación con una única pantalla Login. La documentación técnica está en [README_backup.md](README_backup.md).
+
 Kit de subagentes de desarrollo para Codex (VS Code Extension / CLI).
 Parte del AI Adoption Program 2026.
 

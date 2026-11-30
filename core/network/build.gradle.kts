@@ -4,9 +4,10 @@ plugins {
     alias(libs.plugins.ksp)
 }
 android {
-    namespace = "com.example.nativeposts.core.network"
+    namespace = "com.nativeauth.core.network"
     buildFeatures { buildConfig = true }
-    defaultConfig { buildConfigField("String", "BASE_URL", "\"https://jsonplaceholder.typicode.com/\"") }
+    // Placeholder until the authentication backend is defined. No requests are made yet.
+    defaultConfig { buildConfigField("String", "BASE_URL", "\"https://example.com/\"") }
 }
 dependencies {
     implementation(project(":core:common"))
