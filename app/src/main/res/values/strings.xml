@@ -1,1 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es"><string name="app_name">Native Auth</string></resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="app_name">Native Auth</string>
+    <string name="home_title">Home</string>
+</resources>

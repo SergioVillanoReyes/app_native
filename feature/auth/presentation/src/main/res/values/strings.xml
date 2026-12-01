@@ -1,3 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="login_title">Login</string>
+    <string name="login_username">Usuario o correo</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_submit">Entrar</string>
+    <string name="login_required">Este campo es obligatorio.</string>
+    <string name="login_field_rejected">Revisa este campo.</string>
+    <string name="login_username_too_long">Usa como máximo 254 caracteres.</string>
+    <string name="login_password_too_long">Usa como máximo 128 caracteres.</string>
+    <string name="login_invalid_fields">Revisa los datos ingresados.</string>
+    <string name="login_invalid_credentials">Usuario, correo o contraseña incorrectos.</string>
+    <string name="login_storage_error">No se pudo guardar el acceso. Inténtalo de nuevo.</string>
 </resources>

@@ -8,6 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object Login
 
-fun NavGraphBuilder.authGraph() {
-    composable<Login> { LoginRoute() }
+fun NavGraphBuilder.authGraph(onLoginCompleted: () -> Unit) {
+    composable<Login> { LoginRoute(onLoginCompleted) }
 }

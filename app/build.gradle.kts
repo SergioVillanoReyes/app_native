@@ -1,6 +1,7 @@
 plugins {
     id("native.android.application")
     id("native.android.compose")
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
@@ -14,6 +15,10 @@ android {
     }
 }
 dependencies {
+    implementation(libs.serialization.json)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    androidTestImplementation(project(":feature:auth:domain"))
     implementation(project(":feature:auth:presentation"))
     implementation(project(":feature:auth:data"))
     implementation(project(":core:ui"))

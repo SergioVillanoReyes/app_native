@@ -6,8 +6,12 @@ plugins {
 android {
     namespace = "com.nativeauth.core.network"
     buildFeatures { buildConfig = true }
-    // Placeholder until the authentication backend is defined. No requests are made yet.
     defaultConfig { buildConfigField("String", "BASE_URL", "\"https://example.com/\"") }
+    buildTypes {
+        getByName("debug") {
+            buildConfigField("String", "BASE_URL", "\"http://localhost:5186/api/\"")
+        }
+    }
 }
 dependencies {
     implementation(project(":core:common"))

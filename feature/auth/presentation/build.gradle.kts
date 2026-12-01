@@ -7,6 +7,7 @@ plugins {
 }
 android { namespace = "com.nativeauth.feature.auth.presentation" }
 dependencies {
+    implementation(project(":feature:auth:domain"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
     implementation(libs.navigation.compose)
