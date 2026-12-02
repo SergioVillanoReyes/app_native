@@ -5,6 +5,48 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
+
+abstract class GenerateDebugNetworkSecurityConfig : DefaultTask() {
+    @get:Input
+    abstract val apiHost: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val resource = outputDirectory.file("xml/network_security_config.xml").get().asFile
+        resource.parentFile.mkdirs()
+        resource.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <network-security-config>
+                <base-config cleartextTrafficPermitted="false" />
+                <domain-config cleartextTrafficPermitted="true">
+                    <domain includeSubdomains="false">${apiHost.get()}</domain>
+                </domain-config>
+            </network-security-config>
+            """.trimIndent()
+        )
+    }
+}
+
+val generateDebugNetworkSecurityConfig = tasks.register<GenerateDebugNetworkSecurityConfig>(
+    "generateDebugNetworkSecurityConfig"
+) {
+    apiHost.set(rootProject.extra["debugApiHost"] as String)
+    outputDirectory.set(layout.buildDirectory.dir("generated/res/debugNetworkSecurity"))
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(
+            generateDebugNetworkSecurityConfig,
+            GenerateDebugNetworkSecurityConfig::outputDirectory
+        )
+    }
+}
+
 android {
     namespace = "com.nativeauth"
     defaultConfig {
@@ -22,6 +64,7 @@ dependencies {
     implementation(project(":feature:auth:presentation"))
     implementation(project(":feature:auth:data"))
     implementation(project(":core:ui"))
+    implementation(project(":feature:home"))
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.compose.material3)

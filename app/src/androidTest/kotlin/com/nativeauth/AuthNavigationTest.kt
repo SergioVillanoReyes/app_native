@@ -37,9 +37,9 @@ class AuthNavigationTest {
     @Before fun setUp() { FakeAuthRepository.reset() }
 
     @Test fun opensLoginAndRestoresItAfterActivityRecreation() {
-        compose.onNodeWithText("Login").assertIsDisplayed()
+        compose.onNodeWithTag("login_username").assertIsDisplayed()
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithText("Login").assertIsDisplayed()
+        compose.onNodeWithTag("login_username").assertIsDisplayed()
         assertEquals(0, FakeAuthRepository.calls.get())
     }
 
@@ -61,7 +61,7 @@ class AuthNavigationTest {
     @Test fun storageFailureKeepsLogin() {
         FakeAuthRepository.result = LoginResult.Failure(LoginError.Storage)
         submit()
-        compose.onNodeWithText("Login").assertIsDisplayed()
+        compose.onNodeWithTag("login_username").assertIsDisplayed()
         compose.onNodeWithText("No se pudo guardar el acceso. Inténtalo de nuevo.").assertIsDisplayed()
         assertEquals(1, FakeAuthRepository.calls.get())
     }
@@ -103,7 +103,7 @@ class AuthNavigationTest {
                 AppNavHost(navigationState = newProcessState, navController = restored)
             }
         }
-        compose.onNodeWithText("Login").assertIsDisplayed()
+        compose.onNodeWithTag("login_username").assertIsDisplayed()
         compose.runOnIdle { assertFalse(newProcessState.loginCompleted.value) }
         assertEquals(1, FakeAuthRepository.calls.get())
     }

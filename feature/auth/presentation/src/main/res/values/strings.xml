@@ -1,5 +1,4 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
-    <string name="login_title">Login</string>
     <string name="login_username">Usuario o correo</string>
     <string name="login_password">Contraseña</string>
     <string name="login_submit">Entrar</string>

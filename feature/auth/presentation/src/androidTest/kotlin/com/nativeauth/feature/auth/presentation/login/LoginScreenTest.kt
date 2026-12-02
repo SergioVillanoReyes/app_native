@@ -1,6 +1,13 @@
 package com.nativeauth.feature.auth.presentation.login
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.performScrollTo
+import com.nativeauth.core.identity.BrandId
+import com.nativeauth.core.identity.BrandRegistry
+import com.nativeauth.core.ui.theme.GlassTreatment
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -54,6 +61,10 @@ class LoginScreenTest {
         compose.onNodeWithTag("login_password").assertIsNotEnabled()
         compose.onNodeWithTag("login_submit").assertIsNotEnabled()
         compose.onNodeWithTag("login_loading").assertIsDisplayed()
+        val loaderBounds = compose.onNodeWithTag("login_loading").fetchSemanticsNode().boundsInRoot
+        val buttonBounds = compose.onNodeWithTag("login_submit").fetchSemanticsNode().boundsInRoot
+        assertEquals("Loading indicator must share the form action's horizontal center",
+            buttonBounds.center.x, loaderBounds.center.x, 1f)
     }
 
     @Test fun showsStorageErrorWithoutTechnicalCause() {
@@ -62,4 +73,22 @@ class LoginScreenTest {
         }
         compose.onNodeWithText("No se pudo guardar el acceso. Inténtalo de nuevo.").assertIsDisplayed()
     }
+
+    @Test fun independentLoginKeepsErrorsAndSubmitAccessibleWithLargeText() {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                NativeAuthTheme(identity = BrandRegistry.resolve(BrandId.AURORA), dark = true,
+                    glassTreatment = GlassTreatment.Opaque) {
+                    LoginScreen(LoginUiState(usernameError = LoginFieldError.REQUIRED,
+                        error = LoginError.Storage), {}, {}, {})
+                }
+            }
+        }
+        compose.onNodeWithTag("app_header").assertDoesNotExist()
+        compose.onNodeWithText("No se pudo guardar el acceso. Inténtalo de nuevo.")
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("login_submit").performScrollTo().assertIsDisplayed()
+    }
+
 }

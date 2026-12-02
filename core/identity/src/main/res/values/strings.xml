@@ -1,0 +1,4 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="tsoft_name" translatable="false">TSOFT</string>
+    <string name="aurora_name" translatable="false">Aurora Demo</string>
+</resources>

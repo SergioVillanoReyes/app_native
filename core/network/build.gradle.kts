@@ -3,13 +3,16 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
+
+val debugApiBaseUrl = rootProject.extra["debugApiBaseUrl"] as String
+
 android {
     namespace = "com.nativeauth.core.network"
     buildFeatures { buildConfig = true }
     defaultConfig { buildConfigField("String", "BASE_URL", "\"https://example.com/\"") }
     buildTypes {
         getByName("debug") {
-            buildConfigField("String", "BASE_URL", "\"http://localhost:5186/api/\"")
+            buildConfigField("String", "BASE_URL", "\"${debugApiBaseUrl}\"")
         }
     }
 }

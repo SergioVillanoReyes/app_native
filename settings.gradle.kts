@@ -9,3 +9,4 @@ dependencyResolutionManagement {
 rootProject.name = "NativeAuth"
 include(":app", ":core:common", ":core:network", ":core:ui", ":core:testing")
 include(":feature:auth:domain", ":feature:auth:data", ":feature:auth:presentation")
+include(":core:identity", ":feature:home")

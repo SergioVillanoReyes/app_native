@@ -12,7 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.nativeauth.feature.auth.presentation.navigation.Login
 import com.nativeauth.feature.auth.presentation.navigation.authGraph
-import com.nativeauth.home.HomeScreen
+import com.nativeauth.feature.home.HomeRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -36,7 +36,7 @@ internal fun AppNavHost(
         }
         composable<Home> {
             if (loginCompleted) {
-                HomeScreen()
+                HomeRoute()
             } else {
                 LaunchedEffect(Unit) {
                     navController.navigate(Login) {
