@@ -4,6 +4,11 @@ import com.nativeauth.core.common.error.AppError
 import com.nativeauth.core.common.result.AppResult
 import com.nativeauth.core.network.error.networkResult
 import com.nativeauth.feature.auth.data.local.AuthTokenStore
+import com.nativeauth.feature.auth.data.mapper.mapRegisterError
+import com.nativeauth.feature.auth.data.mapper.toRegisteredUser
+import com.nativeauth.feature.auth.data.remote.dto.RegisterRequestDto
+import com.nativeauth.feature.auth.domain.model.RegisterError
+import com.nativeauth.feature.auth.domain.model.RegisterResult
 import com.nativeauth.feature.auth.data.mapper.mapLoginError
 import com.nativeauth.feature.auth.data.mapper.toStoredTokens
 import com.nativeauth.feature.auth.data.remote.AuthApi
@@ -21,6 +26,28 @@ internal class DefaultAuthRepository(
     private val store: AuthTokenStore,
     private val json: Json,
 ) : AuthRepository {
+    override suspend fun register(username: String, email: String, password: String): RegisterResult {
+        val remote = networkResult {
+            val response = api.register(RegisterRequestDto(username, email, password))
+            if (!response.isSuccessful) {
+                return@networkResult RegisterResult.Failure(
+                    mapRegisterError(response.code(), response.errorBody()?.use { it.string() }, json),
+                )
+            }
+            val body = response.body()
+            if (response.code() != 201 || body == null) {
+                return@networkResult RegisterResult.Failure(RegisterError.Technical(AppError.InvalidResponse))
+            }
+            val user = body.toRegisteredUser()
+            currentCoroutineContext().ensureActive()
+            RegisterResult.Success(user)
+        }
+        return when (remote) {
+            is AppResult.Success -> remote.value
+            is AppResult.Failure -> RegisterResult.Failure(RegisterError.Technical(remote.error), remote.cause)
+        }
+    }
+
     override suspend fun login(usernameOrEmail: String, password: String): LoginResult {
         val remote = networkResult {
             val response = api.login(LoginRequestDto(usernameOrEmail, password))

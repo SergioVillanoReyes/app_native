@@ -36,6 +36,7 @@ class DefaultAuthRepositoryTest {
 
     private fun repository(action: suspend () -> Response<LoginResponseDto>): DefaultAuthRepository =
         DefaultAuthRepository(object : AuthApi {
+            override suspend fun register(request: com.nativeauth.feature.auth.data.remote.dto.RegisterRequestDto): Response<com.nativeauth.feature.auth.data.remote.dto.RegisterResponseDto> = error("Unexpected register")
             override suspend fun login(request: LoginRequestDto): Response<LoginResponseDto> = action()
         }, store, json)
 

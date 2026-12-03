@@ -1,5 +1,6 @@
 package com.nativeauth.feature.auth.data.remote
 
+import com.nativeauth.feature.auth.data.remote.dto.RegisterRequestDto
 import com.nativeauth.feature.auth.data.remote.dto.LoginRequestDto
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.test.runTest
@@ -53,4 +54,30 @@ class AuthApiTest {
             response.errorBody()?.close()
         }
     }
+    @Test fun sendsExactRegisterContractAndPreservesSpacesWithoutAuthorization() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody("""{"id":"c41ab378-035c-4f25-a383-62687ecdc493","username":"demo","email":"u@example.test","extra":true}"""))
+        val response = api.register(RegisterRequestDto("demo", "u@example.test", " ".repeat(12)))
+        assertEquals(201, response.code())
+        assertEquals("c41ab378-035c-4f25-a383-62687ecdc493", response.body()?.id)
+        val request = checkNotNull(server.takeRequest(2, TimeUnit.SECONDS))
+        assertEquals("POST", request.method)
+        assertEquals("/api/auth/register", request.path)
+        assertTrue(request.getHeader("Content-Type")!!.startsWith("application/json"))
+        assertNull(request.getHeader("Authorization"))
+        val body = json.parseToJsonElement(request.body.readUtf8()).jsonObject
+        assertEquals(setOf("username", "email", "password"), body.keys)
+        assertEquals("demo", body.getValue("username").jsonPrimitive.content)
+        assertEquals("u@example.test", body.getValue("email").jsonPrimitive.content)
+        assertEquals(" ".repeat(12), body.getValue("password").jsonPrimitive.content)
+    }
+
+    @Test fun registerPreservesProblemDetailsForRepository() = runTest {
+        for (code in listOf(400, 409, 500)) {
+            server.enqueue(MockResponse().setResponseCode(code).setHeader("Content-Type", "application/problem+json").setBody("""{"status":$code}"""))
+            val response = api.register(RegisterRequestDto("demo", "u@example.test", " ".repeat(12)))
+            assertEquals(code, response.code())
+            response.errorBody()?.close()
+        }
+    }
+
 }

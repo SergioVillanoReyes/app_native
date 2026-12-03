@@ -19,6 +19,7 @@ class LoginViewModelTest {
     private var calls = 0
     private var action: suspend () -> LoginResult = { LoginResult.Success }
     private val viewModel = LoginViewModel(LoginUseCase(object : AuthRepository {
+        override suspend fun register(username: String, email: String, password: String): com.nativeauth.feature.auth.domain.model.RegisterResult = error("Unexpected register")
         override suspend fun login(usernameOrEmail: String, password: String): LoginResult {
             calls++
             return action()

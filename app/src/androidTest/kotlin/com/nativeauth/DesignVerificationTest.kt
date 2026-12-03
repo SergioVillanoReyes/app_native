@@ -228,7 +228,7 @@ class DesignVerificationTest {
                         }
                         LoginScreen(state.value,
                             { state.value = state.value.copy(usernameOrEmail = it) },
-                            { state.value = state.value.copy(password = it) }, {})
+                            { state.value = state.value.copy(password = it) }, {}, {})
                     }
                 }
             }

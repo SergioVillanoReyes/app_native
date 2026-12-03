@@ -11,6 +11,7 @@ import org.junit.Test
 class LoginUseCaseTest {
     private val requests = mutableListOf<Pair<String, String>>()
     private val useCase = LoginUseCase(object : AuthRepository {
+        override suspend fun register(username: String, email: String, password: String): com.nativeauth.feature.auth.domain.model.RegisterResult = error("Unexpected register")
         override suspend fun login(usernameOrEmail: String, password: String): LoginResult {
             requests += usernameOrEmail to password
             return LoginResult.Success
@@ -44,6 +45,7 @@ class LoginUseCaseTest {
     @Test fun preservesRepositoryFailure() = runTest {
         val failure = LoginResult.Failure(LoginError.InvalidCredentials)
         val failingUseCase = LoginUseCase(object : AuthRepository {
+        override suspend fun register(username: String, email: String, password: String): com.nativeauth.feature.auth.domain.model.RegisterResult = error("Unexpected register")
             override suspend fun login(usernameOrEmail: String, password: String): LoginResult = failure
         })
         assertSame(failure, failingUseCase("tester", "test-password"))

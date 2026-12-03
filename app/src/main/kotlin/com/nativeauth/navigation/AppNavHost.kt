@@ -3,6 +3,7 @@ package com.nativeauth.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -10,6 +11,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.nativeauth.feature.auth.presentation.navigation.Register
 import com.nativeauth.feature.auth.presentation.navigation.Login
 import com.nativeauth.feature.auth.presentation.navigation.authGraph
 import com.nativeauth.feature.home.HomeRoute
@@ -25,7 +27,7 @@ internal fun AppNavHost(
 ) {
     val loginCompleted by navigationState.loginCompleted.collectAsStateWithLifecycle()
     NavHost(navController = navController, startDestination = Login) {
-        authGraph {
+        authGraph(onLoginCompleted = {
             if (navController.currentDestination?.hasRoute<Login>() == true) {
                 navigationState.onLoginCompleted()
                 navController.navigate(Home) {
@@ -33,7 +35,16 @@ internal fun AppNavHost(
                     launchSingleTop = true
                 }
             }
-        }
+        }, onOpenRegister = {
+            val entry = navController.currentBackStackEntry
+            if (entry?.destination?.hasRoute<Login>() == true && entry.lifecycle.currentState == Lifecycle.State.RESUMED) {
+                navController.navigate(Register) { launchSingleTop = true }
+            }
+        }, onBackToLogin = {
+            if (navController.currentDestination?.hasRoute<Register>() == true) {
+                navController.popBackStack<Login>(inclusive = false)
+            }
+        })
         composable<Home> {
             if (loginCompleted) {
                 HomeRoute()

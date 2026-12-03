@@ -38,6 +38,7 @@ class LoginScreenTest {
                     { state.value = state.value.copy(usernameOrEmail = it) },
                     { state.value = state.value.copy(password = it) },
                     { submissions++ },
+                    {},
                 )
             }
         }
@@ -55,11 +56,12 @@ class LoginScreenTest {
 
     @Test fun blocksFormAndShowsProgressWhileLoading() {
         compose.setContent {
-            NativeAuthTheme { LoginScreen(LoginUiState(isLoading = true), {}, {}, {}) }
+            NativeAuthTheme { LoginScreen(LoginUiState(isLoading = true), {}, {}, {}, {}) }
         }
         compose.onNodeWithTag("login_username").assertIsNotEnabled()
         compose.onNodeWithTag("login_password").assertIsNotEnabled()
         compose.onNodeWithTag("login_submit").assertIsNotEnabled()
+        compose.onNodeWithTag("login_register").assertIsNotEnabled()
         compose.onNodeWithTag("login_loading").assertIsDisplayed()
         val loaderBounds = compose.onNodeWithTag("login_loading").fetchSemanticsNode().boundsInRoot
         val buttonBounds = compose.onNodeWithTag("login_submit").fetchSemanticsNode().boundsInRoot
@@ -69,7 +71,7 @@ class LoginScreenTest {
 
     @Test fun showsStorageErrorWithoutTechnicalCause() {
         compose.setContent {
-            NativeAuthTheme { LoginScreen(LoginUiState(error = LoginError.Storage), {}, {}, {}) }
+            NativeAuthTheme { LoginScreen(LoginUiState(error = LoginError.Storage), {}, {}, {}, {}) }
         }
         compose.onNodeWithText("No se pudo guardar el acceso. Inténtalo de nuevo.").assertIsDisplayed()
     }
@@ -81,7 +83,7 @@ class LoginScreenTest {
                 NativeAuthTheme(identity = BrandRegistry.resolve(BrandId.AURORA), dark = true,
                     glassTreatment = GlassTreatment.Opaque) {
                     LoginScreen(LoginUiState(usernameError = LoginFieldError.REQUIRED,
-                        error = LoginError.Storage), {}, {}, {})
+                        error = LoginError.Storage), {}, {}, {}, {})
                 }
             }
         }
@@ -89,6 +91,18 @@ class LoginScreenTest {
         compose.onNodeWithText("No se pudo guardar el acceso. Inténtalo de nuevo.")
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("login_submit").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun registerActionAppearsBelowSubmitAndInvokesCallback() {
+        var registrations = 0
+        compose.setContent {
+            NativeAuthTheme { LoginScreen(LoginUiState(), {}, {}, {}, { registrations++ }) }
+        }
+        compose.onNodeWithTag("login_register").performScrollTo().assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(1, registrations) }
+        val submit = compose.onNodeWithTag("login_submit").fetchSemanticsNode().boundsInRoot
+        val register = compose.onNodeWithTag("login_register").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(register.top >= submit.bottom)
     }
 
 }

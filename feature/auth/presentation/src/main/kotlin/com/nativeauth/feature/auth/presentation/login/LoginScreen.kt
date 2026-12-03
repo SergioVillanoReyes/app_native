@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ fun LoginScreen(
     onUsernameChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
     onSubmit: () -> Unit,
+    onRegister: () -> Unit,
 ) {
     val design = NativeDesignSystem.current
     BrandBackdrop {
@@ -59,7 +61,7 @@ fun LoginScreen(
                         horizontalArrangement = Arrangement.spacedBy(design.spacing.section),
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { BrandLogo() }
-                        LoginForm(state, onUsernameChanged, onPasswordChanged, onSubmit,
+                        LoginForm(state, onUsernameChanged, onPasswordChanged, onSubmit, onRegister,
                             Modifier.weight(1f), compact = false)
                     }
                 } else {
@@ -67,7 +69,7 @@ fun LoginScreen(
                         verticalArrangement = Arrangement.spacedBy(layout.mainSpacing),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         BrandLogo()
-                        LoginForm(state, onUsernameChanged, onPasswordChanged, onSubmit,
+                        LoginForm(state, onUsernameChanged, onPasswordChanged, onSubmit, onRegister,
                             Modifier.fillMaxWidth(), compact = layout.width == WindowWidth.Compact)
                     }
                 }
@@ -82,6 +84,7 @@ private fun LoginForm(
     onUsernameChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
     onSubmit: () -> Unit,
+    onRegister: () -> Unit,
     modifier: Modifier,
     compact: Boolean,
 ) {
@@ -124,6 +127,13 @@ private fun LoginForm(
                 modifier = Modifier.fillMaxWidth().testTag("login_submit"),
                 enabled = !state.isLoading && !state.isSuccessful) {
                 Text(stringResource(R.string.login_submit))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.login_register_prompt))
+                TextButton(onClick = onRegister, modifier = Modifier.testTag("login_register"),
+                    enabled = !state.isLoading && !state.isSuccessful) {
+                    Text(stringResource(R.string.login_register_action))
+                }
             }
         }
     }
